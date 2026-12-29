@@ -31,8 +31,8 @@
 \usepackage{amsmath}
 \usepackage{dsfont}
 \usepackage{stmaryrd}
-\usepackage[style=authortitle,backend=bibtex]{biblatex}
-\addbibresource{thesiscite.bib}
+\usepackage[style=ieee,backend=bibtex]{biblatex}
+\addbibresource{refs.bib}
 
 \renewcommand{\footnotesize}{\tiny}
 \newcommand{\mathbi}[1]{\boldsymbol{#1}}
@@ -60,7 +60,7 @@
   }{Group Name}\vspace*{-0.5cm}%
 }
 
-\date{TP. Hồ Chí Minh, \the\month/\the\year}
+\date{TPHCM, 01/2027}
 
 \institute[HCMUT] % (optional)
 % {
@@ -107,146 +107,73 @@
   \includegraphics[width=\paperwidth,height=\paperheight]{images/Background.pdf}
 }
 
-\begin{frame}
-  \vspace{1cm}
-  To anyone you love...\\
-  \begin{flushright}
-    Your Name
-  \end{flushright}
-\end{frame}
+% \begin{frame}
+%   \vspace{1cm}
+%   To anyone you love...\\
+%   \begin{flushright}
+%     Your Name
+%   \end{flushright}
+% \end{frame}
 
 %---------------------------------------------------------
 %This block of code is for the table of contents after
 %the title page
-\begin{frame}
-  \frametitle{Mục lục}
-  \tableofcontents
-\end{frame}
+% \begin{frame}
+%   \frametitle{Mục lục}
+%   \tableofcontents
+% \end{frame}
 
-%---------------------------------------------------------
 \section{Giới thiệu}
-%---------------------------------------------------------
 
 \begin{frame}
-  \frametitle{Motivation}
+  \frametitle{Bối cảnh và vấn đề}
 
 \end{frame}
 
 \begin{frame}
-  \frametitle{Goal \& Scope}
-  \textbf{Goal:} Overall Goal
-  \begin{enumerate}
-    \item Goal 1
-    \item Goal 2
-    \item Goal 3
-  \end{enumerate}
-  \vspace{0.5cm}
-  \pause
-  \textbf{Scope:}
-  \begin{itemize}
-    \item Scope A
-    \item Scope B
-    \item Scope C
-  \end{itemize}
-\end{frame}
-
-% %---------------------------------------------------------
-\section{Preliminaries and Problem Statement}
-% %---------------------------------------------------------
-\begin{frame}
-  \frametitle{Preliminaries}
+  \frametitle{Mục đích và mục tiêu}
 
 \end{frame}
 
 \begin{frame}
-  \frametitle{Problem Statement}
-
-\end{frame}
-
-%---------------------------------------------------------
-\section{Related Works}
-%---------------------------------------------------------
-\begin{frame}
-  \frametitle{Work 1}
+  \frametitle{Phạm vi}
 
 \end{frame}
 
 \begin{frame}
-  \frametitle{Work 2}
+  \frametitle{Đóng góp dự kiến}
 
 \end{frame}
 
+\section{Cơ sở lý thuyết}
+
 \begin{frame}
-  \frametitle{Work 3}
+  \frametitle{...}
+  Kèm các nghiên cứu, giải pháp liên quan (2-3 slides)
+\end{frame}
+
+\section{Giải pháp đề xuất}
+
+\begin{frame}
+  \frametitle{...}
+  5-6 slide
+\end{frame}
+
+\section{Kế hoạch thực hiện}
+
+\begin{frame}
+  \frametitle{Gantt chart}
+  1 slide (gantt chart)
 
 \end{frame}
 
 %---------------------------------------------------------
-\section{Proposed Method}
+\section{Tổng kết}
 %---------------------------------------------------------
 
 \begin{frame}
-  \frametitle{Overview}
-
-\end{frame}
-
-
-\begin{frame}
-  \frametitle{Component 1}
-
-\end{frame}
-
-\begin{frame}
-  \frametitle{Component 2}
-
-\end{frame}
-
-\begin{frame}
-  \frametitle{Component 3}
-
-\end{frame}
-
-%---------------------------------------------------------
-\section{Experiments and Results}
-%---------------------------------------------------------
-\begin{frame}
-  \frametitle{Datasets}
-
-\end{frame}
-
-\begin{frame}
-  \frametitle{Baselines}
-
-
-\end{frame}
-
-\begin{frame}
-  \frametitle{Metrics}
-
-\end{frame}
-
-\begin{frame}
-  \frametitle{First Result}
-
-\end{frame}
-
-\begin{frame}
-  \frametitle{Second Result}
-
-\end{frame}
-
-%---------------------------------------------------------
-\section{Kết luận}
-%---------------------------------------------------------
-% Take away
-% Contact
-% Thank
-\begin{frame}{Summary}
-
-\end{frame}
-
-
-\begin{frame}{Future Developments}
+  \frametitle{...}
+  Đánh giá, kết quả ... 1-2 slide
 
 \end{frame}
 
@@ -259,17 +186,20 @@
   \vspace{0.2cm}
   \textit{\Large{Thank you for your attention}}\\
   \vspace{15pt}
-  Acknowledgements:\\
-  I want to...\\
-  \vspace{20pt}
-  Contact:\\
-  youremail@hcmut.edu.vn
+  % Acknowledgements:\\
+  % I want to...\\
+  % \vspace{20pt}
+  Liên hệ:\\
+  lam.caonhat0404@hcmut.edu.vn\\
+  thi.nguyenm2313205@hcmut.edu.vn\\
+  tri.phamtranminh@hcmut.edu.vn\\
 \end{frame}
 
-% \begin{frame}[allowframebreaks]
-%         \frametitle{References}
-%         \bibliographystyle{ieeetr}
-%         \bibliography{reference}
-% \end{frame}
+\begin{frame}[allowframebreaks]
+  \frametitle{Tài liệu tham khảo}
+  Trình bày 5-6 ref quan trọng nhất
+  \nocite{*}
+  \printbibliography
+\end{frame}
 
 \end{document}
