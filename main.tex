@@ -127,22 +127,48 @@
 
 \begin{frame}
   \frametitle{Bối cảnh và vấn đề}
-
+  \begin{itemize}
+    \item AI agent được ứng dụng ngày càng nhiều trong thực tiễn so với chatbot đơn thuần.
+    \item Sự phát triển nhanh chóng của các hệ thống AI agent đã thu hút ngày càng nhiều nhóm nghiên cứu, phát triển, triển khai các agent workflow nhằm phục vụ nhu cầu thực tế.
+    \item Việc phát triển, đánh giá và thực nghiệm các AI  agent workflow đòi hỏi nhiều thành phần tính toán, nhiều cấu hình và nhiều lần thực thi trên các hạ tầng khác nhau.
+    \item Một nhà nghiên cứu muốn chạy thử nghiệm một workflow đang cần thực hiện quy trình: viết cấu hình, chuẩn bị môi trường/container, yêu cầu tài nguyên, triển khai từng thành phần, chạy, theo dõi, gom log và kết quả
+    \item Kubernetes cung cấp hạ tầng phù hợp để triển khai và quản lý các workload dạng container, nhưng các khái niệm ở tầng Kubernetes chưa trực tiếp biểu diễn được các thành phần, quan hệ phụ thuộc và vòng đời đặc thù của AI agent workflow
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
   \frametitle{Mục đích và mục tiêu}
-
+  \begin{itemize}
+    \item \textbf{Mục đích:} Hỗ trợ quản lý và thực thi các AI Agent workflow một cách có cấu trúc trên hạ tầng Kubernetes trong bối cảnh thực nghiệm AI và HPC.
+    \item \textbf{Mục tiêu:}
+          \begin{enumerate}
+            \item Mô hình biểu diễn workflow có khả năng mô tả các thành phần, quan hệ phụ thuộc, cấu hình thực thi và yêu cầu tài nguyên trong phạm vi đã xác định.
+            \item Cơ chế ánh xạ từ mô hình workflow sang các workload phù hợp trên Kubernetes.
+            \item Cơ chế quản lý vòng đời thực thi và thông tin của từng lần chạy.
+            \item Mô hình thử nghiệm có khả năng thực thi xuyên suốt một hoặc một số AI agent workflow đại diện.
+          \end{enumerate}
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
   \frametitle{Phạm vi}
-
+  \begin{itemize}
+    \item \textbf{Loại workflow:} Các workflow sử dụng LLM và AI agent, hỗ trợ cho nghiên cứu AI, biểu diễn được dưới dạng đồ thị.
+    \item \textbf{Người sử dụng:} Các nhà nghiên cứu, người phát triển và thực nghiệm AI agent workflow.
+    \item \textbf{Đối tượng nghiên cứu:} Mô hình biểu diễn, cơ chế quản lý và vòng đời thực thi AI agent workflow trên hạ tầng tính toán.
+    \item \textbf{Môi trường triển khai:} Hạ tầng Kubernetes làm môi trường thực thi, chạy trên HPC với Slurm.
+    \item \textbf{Mức độ hỗ trợ thực thi:} Các chức năng biểu diễn workflow, ánh xạ xuống workload Kubernetes, quản lý vòng đời và thông tin từng lần chạy.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}
   \frametitle{Đóng góp dự kiến}
-
+  \begin{enumerate}
+    \item Mô hình biểu diễn workflow AI agent mô tả được thành phần, quan hệ phụ thuộc, cấu hình thực thi và yêu cầu tài nguyên trong phạm vi đã xác định.
+    \item Cơ chế ánh xạ từ biểu diễn workflow sang các workload trên Kubernetes.
+    \item Cơ chế quản lý vòng đời và thông tin từng lần chạy.
+    \item Kiến trúc hệ thống và thử nghiệm ban đầu, có khả năng thực thi xuyên suốt vòng đời của một số workflow đại diện.
+  \end{enumerate}
 \end{frame}
 
 \section{Cơ sở lý thuyết}
