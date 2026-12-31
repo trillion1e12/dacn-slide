@@ -7,6 +7,33 @@
 \usecolortheme[named=BKTemplate]{structure}
 \setbeamercolor{title}{fg=BKTemplate,bg=} 
 \setbeamertemplate{caption}[numbered]
+
+% Footer: section hiện tại ở bên trái, số trang ở bên phải
+\setbeamertemplate{footline}{
+  \leavevmode%
+  \hbox{%
+    \begin{beamercolorbox}[
+      wd=.78\paperwidth,
+      ht=2.5ex,
+      dp=1ex,
+      leftskip=1em
+    ]{author in head/foot}%
+      \usebeamerfont{author in head/foot}
+      \thesection\quad\insertsection
+    \end{beamercolorbox}%
+    \begin{beamercolorbox}[
+      wd=.22\paperwidth,
+      ht=2.5ex,
+      dp=1ex,
+      rightskip=1em plus1fil
+    ]{date in head/foot}%
+      \usebeamerfont{date in head/foot}
+      \hfill
+      \insertframenumber/\inserttotalframenumber
+    \end{beamercolorbox}%
+  }%
+}
+
 \usepackage[utf8]{vietnam}
 \usepackage[utf8]{inputenc}
 % \usepackage[T1]{fontenc}    % use 8-bit T1 fonts
