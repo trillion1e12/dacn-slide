@@ -1,0 +1,61 @@
+\begin{tikzpicture}[
+    font=\scriptsize,
+    band/.style={draw=BKTemplate!40, fill=BKTemplate!7, rounded corners=3pt, minimum width=10.4cm, minimum height=0.85cm, anchor=south west},
+    bandlabel/.style={anchor=west, align=left, text width=2.1cm, font=\scriptsize\bfseries, text=BKTemplate},
+    tool/.style={draw=BKTemplate, rounded corners=2pt, minimum height=0.62cm, minimum width=1.55cm, align=center, fill=white},
+    reuse/.style={tool, fill=BKTemplate!30},
+    ours/.style={tool, fill=BKTemplate, text=white, font=\scriptsize\bfseries, minimum width=3.0cm},
+    gap/.style={draw=orange!80!black, fill=orange!15, rounded corners=6pt, minimum height=0.4cm, inner ysep=1pt, inner xsep=9pt},
+    num/.style={circle, fill=orange!85!black, text=white, inner sep=1.2pt, font=\scriptsize\bfseries},
+    info/.style={align=center, text width=2.9cm},
+    flow/.style={-{Latex}, thick, orange!85!black},
+    key/.style={minimum width=0.4cm, minimum height=0.24cm}
+]
+    \node[band] (b1) at (0,3.95) {};
+    \node[band] (b2) at (0,2.5) {};
+    \node[band] (b3) at (0,1.05) {};
+    \node[band] (b4) at (0,0) {};
+    \node[bandlabel] at ([xshift=0.1cm]b1.west) {Quản lý\\workflow};
+    \node[bandlabel] at ([xshift=0.1cm]b2.west) {Thực thi agent};
+    \node[bandlabel] at ([xshift=0.1cm]b3.west) {Điều phối\\workload};
+    \node[bandlabel] at ([xshift=0.1cm]b4.west) {Tài nguyên\\HPC};
+
+    \node[ours]  at (4.2,0 |- b1) {Hệ thống đề xuất};
+    \node[tool]  at (7.1,0 |- b1) {Nextflow};
+    \node[tool]  at (9.2,0 |- b1) {Argo};
+    \node[reuse] at (3.45,0 |- b2) {LangGraph};
+    \node[reuse] at (5.3,0 |- b2) {vLLM};
+    \node[tool]  at (7.4,0 |- b2) {AutoGen};
+    \node[tool]  at (9.2,0 |- b2) {n8n};
+    \node[reuse] (job) at (4.2,0 |- b3) {Job, Pod};
+    \node[reuse] (sb)  at (7.1,0 |- b3) {\texttt{slurm-bridge}};
+    \node[reuse] (slurm) at (7.1,0 |- b4) {Slurm};
+    \draw[{Latex}-{Latex}, BKTemplate] (job) -- (sb);
+    \draw[{Latex}-{Latex}, BKTemplate] (sb) -- (slurm);
+
+    % Khoảng trống 1 và 2 nằm ở chỗ nối giữa hai lớp
+    \draw[flow] (1.0,3.95) -- (1.0,3.35);
+    \draw[flow] (1.0,2.5) -- (1.0,1.9);
+    \node[gap] (g1) at (5.9,3.65) {Agent, mô hình, công cụ chưa gắn với nhiệm vụ và tài nguyên};
+    \node[num] at (g1.west) {1};
+    \node[gap] (g2) at (5.9,2.2) {Chưa ánh xạ nhiệm vụ thành workload được Slurm cấp tài nguyên};
+    \node[num] at (g2.west) {2};
+
+    % Khoảng trống 3: thông tin một lần chạy nằm rải rác ở cả bốn lớp
+    \draw[orange!80!black, dashed, thick, fill=orange!8, rounded corners=3pt] (11.1,0) rectangle (14.4,4.8);
+    \foreach \b/\txt in {b1/{cấu hình, trạng thái lần chạy}, b2/{token, log của agent}, b3/{trạng thái Pod, Job}, b4/{lý do chờ của job Slurm}} {
+        \node[info] at (12.75,0 |- \b) {\txt};
+        \draw[-{Latex}, BKTemplate!60, dashed] (\b.east) -- (11.1,0 |- \b);
+    }
+    \node[gap, align=center] (g3) at (12.75,5.12) {Thông tin rời rạc};
+    \node[num] at (g3.west) {3};
+
+    \node[reuse, key] at (0.3,-0.35) {};
+    \node[anchor=west] at (0.5,-0.35) {dùng lại};
+    \node[tool, key] at (2.5,-0.35) {};
+    \node[anchor=west] at (2.7,-0.35) {tham khảo, đối chứng};
+    \node[ours, key] at (6.3,-0.35) {};
+    \node[anchor=west] at (6.5,-0.35) {đề tài xây dựng};
+    \node[num] at (9.3,-0.35) {1};
+    \node[anchor=west] at (9.45,-0.35) {khoảng trống};
+\end{tikzpicture}%

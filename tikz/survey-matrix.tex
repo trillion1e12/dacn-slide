@@ -1,0 +1,49 @@
+\begin{tikzpicture}[
+    scale=0.96,
+    font=\scriptsize,
+    head/.style={align=center, text width=1.45cm, font=\scriptsize\bfseries, text=BKTemplate},
+    name/.style={anchor=west, font=\scriptsize\bfseries},
+    kind/.style={anchor=west, font=\tiny, text=black!60}
+]
+    % Ba cột làm nổi khoảng trống: agent, HPC, nhiều lần chạy
+    \foreach \x in {5.0, 9.8, 13.0}
+        \fill[orange!15, rounded corners=3pt] (\x-0.75,0.85) rectangle (\x+0.75,-3.45);
+
+    \foreach \x/\txt in {5.0/{Khái niệm agent}, 6.6/{Cấu trúc động}, 8.2/{Tài nguyên theo task}, 9.8/{Tích hợp HPC}, 11.4/{Trạng thái, vòng đời}, 13.0/{Nhiều lần chạy}, 14.6/{Truy vết}}
+        \node[head] at (\x,0.45) {\txt};
+    \draw[BKTemplate, thick] (0,0) -- (15.35,0);
+
+    % f: hỗ trợ sẵn, h: một phần, n: không có hoặc không tìm thấy
+    \foreach \tool/\kind/\vals [count=\r] in {
+        LangGraph/{Framework agent}/{f,f,n,n,f,h,h},
+        AutoGen/{Framework agent}/{f,h,n,n,h,h,h},
+        n8n/{Nền tảng agent}/{h,h,n,n,h,h,h},
+        Nextflow/{WF khoa học}/{n,h,f,f,f,h,f},
+        Argo Workflows/{Engine K8s}/{n,h,f,n,f,h,h},
+        Slurm/{Tài nguyên HPC}/{n,n,f,f,f,h,h},
+        Slinky/{Slurm + K8s}/{n,n,f,f,h,n,n}} {
+        \pgfmathsetmacro{\y}{0.22-0.48*\r}
+        \node[name] at (0,\y) {\tool};
+        \node[kind] at (2.3,\y) {\kind};
+        \draw[black!15] (0,\y-0.24) -- (15.35,\y-0.24);
+        \foreach \v [count=\c] in \vals {
+            \pgfmathsetmacro{\x}{3.4+1.6*\c}
+            \if\v f\fill[BKTemplate] (\x,\y) circle (0.13);\fi
+            \if\v h\fill[BKTemplate] (\x,\y+0.13) arc (90:270:0.13) -- cycle;\fi
+            \draw[BKTemplate, semithick] (\x,\y) circle (0.13);
+        }
+    }
+
+    % Chú thích
+    \begin{scope}[shift={(0.2,-3.8)}]
+        \fill[BKTemplate] (0,0) circle (0.11);
+        \node[anchor=west] at (0.12,0) {hỗ trợ sẵn};
+        \fill[BKTemplate] (2.3,0.11) arc (90:270:0.11) -- cycle;
+        \draw[BKTemplate, semithick] (2.3,0) circle (0.11);
+        \node[anchor=west] at (2.42,0) {một phần};
+        \draw[BKTemplate, semithick] (4.4,0) circle (0.11);
+        \node[anchor=west] at (4.52,0) {không có / không tìm thấy};
+        \fill[orange!30] (8.6,-0.11) rectangle (8.9,0.11);
+        \node[anchor=west] at (8.95,0) {\textbf{chưa giải pháp nào đáp ứng đủ cả ba cột}};
+    \end{scope}
+\end{tikzpicture}%

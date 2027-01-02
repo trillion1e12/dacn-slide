@@ -1,0 +1,33 @@
+\begin{tikzpicture}[
+    font=\scriptsize,
+    wf/.style={draw=BKTemplate, fill=BKTemplate, text=white, rounded corners=3pt, align=center, text width=3.9cm, minimum height=0.8cm},
+    aspect/.style={draw=BKTemplate, fill=white, rounded corners=3pt, align=center, text width=3.7cm, minimum height=1.05cm},
+    group/.style={draw=BKTemplate!50, fill=BKTemplate!7, rounded corners=4pt},
+    verdict/.style={rounded corners=3pt, align=center, minimum height=0.75cm, fill=orange!15, draw=orange!80!black},
+    flow/.style={-{Latex}, thick, BKTemplate}
+]
+    \node[wf] (w1) at (2.3,5.25)  {\textbf{W1} Agent điều phối\\thực nghiệm};
+    \node[wf] (w2) at (7.0,5.25)  {\textbf{W2} Quét cấu hình\\(mô hình, dữ liệu)};
+    \node[wf] (w3) at (11.75,5.25) {\textbf{W3} Agent\\lập trình};
+
+    \draw[group] (0,1.25) rectangle (9.1,4.15);
+    \draw[group] (9.5,1.25) rectangle (14.0,4.15);
+
+    \node[aspect] at (2.3,3.4)  {\textbf{1. Biểu diễn}\\mô tả được W1--W3};
+    \node[aspect] at (6.8,3.4)  {\textbf{2. Thực thi trên K8s}\\đúng đồ thị, đúng giới hạn};
+    \node[aspect] at (2.3,2.0)  {\textbf{3. Chạy qua Slurm}\\đúng tài nguyên, rõ lý do chờ};
+    \node[aspect] at (6.8,2.0)  {\textbf{4. Quản lý lần chạy}\\xem lại được, không ghi đè};
+    \node[aspect] at (11.75,3.4) {\textbf{5. Hỗ trợ người dùng}\\số thao tác, điểm SUS};
+    \node[aspect] at (11.75,2.0) {\textbf{6. Chi phí hệ thống}\\độ trễ, CPU, bộ nhớ};
+
+    % Cả ba workflow dùng chung cho mọi khía cạnh nên gom vào một trục trước khi tách nhánh
+    \foreach \w in {w1, w2, w3} \draw[thick, BKTemplate] (\w.south) -- (\w.south |- 0,4.55);
+    \draw[thick, BKTemplate] (2.3,4.55) -- (11.75,4.55);
+    \draw[flow] (4.55,4.55) -- (4.55,4.15);
+    \draw[flow] (11.75,4.55) -- (11.75,4.15);
+
+    \node[verdict, text width=8.7cm] (v1) at (4.55,0.4) {\textbf{Đạt} khi đúng trên mọi tình huống kiểm thử};
+    \node[verdict, text width=4.2cm] (v2) at (11.75,0.4) {\textbf{So sánh} với làm thủ công và tạo Job trực tiếp};
+    \draw[flow] (4.55,1.25) -- (v1);
+    \draw[flow] (11.75,1.25) -- (v2);
+\end{tikzpicture}%
