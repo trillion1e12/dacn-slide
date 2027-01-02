@@ -12,6 +12,9 @@ build/
 *.synctex.gz
 *.toc
 *.blg
+*.bib
+*.nav
+*.snm
 *SAVE-ERROR
 *.pyg
 main.pdf
