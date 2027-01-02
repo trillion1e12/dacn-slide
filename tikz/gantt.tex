@@ -1,0 +1,48 @@
+\begin{tikzpicture}[
+    x=0.6cm, y=0.42cm,
+    font=\scriptsize,
+    task/.style={anchor=east, font=\scriptsize},
+    milestone/.style={diamond, fill=orange!85!black, inner sep=1.7pt},
+    mlabel/.style={anchor=north, align=center, font=\tiny}
+]
+    % Trục tuần
+    \fill[BKTemplate] (0,0) rectangle (16,1);
+    \foreach \w in {1,...,16} \node[text=white, font=\scriptsize\bfseries] at (\w-0.5,0.5) {\w};
+    \node[task, font=\scriptsize\bfseries, text=BKTemplate] at (-0.1,0.5) {Tuần};
+    \foreach \w in {0,...,16} \draw[black!12] (\w,0) -- (\w,-10);
+    \foreach \r in {1,...,10} \draw[black!12] (0,-\r) -- (16,-\r);
+
+    % Dòng / tuần bắt đầu / tuần kết thúc / màu
+    \foreach \name/\s/\e/\col [count=\r] in {
+        {Mô hình biểu diễn, dựng lại Slinky}/1/2/BKTemplate,
+        {Bộ điều phối, Job trên Kubernetes}/3/6/BKTemplate,
+        {Runtime agent, dịch vụ mô hình}/4/9/BKTemplate,
+        {Tích hợp \texttt{slurm-bridge}}/7/9/BKTemplate,
+        {Giao diện web}/7/11/BKTemplate,
+        {Chuẩn bị đánh giá}/5/9/BKTemplate!50,
+        {Kiểm tra chức năng}/10/12/BKTemplate!50,
+        {Đo chi phí, đánh giá người dùng}/11/13/BKTemplate!50,
+        {Thử trên HPC của trường (*)}/13/14/BKTemplate!50,
+        {Phân tích, báo cáo, bảo vệ}/13/16/black!40} {
+        \node[task] at (-0.1,0.5-\r) {\name};
+        \fill[\col, rounded corners=1.5pt] (\s-1,0.8-\r) rectangle (\e,0.2-\r);
+    }
+
+    % Mốc đặt ở cuối tuần
+    \foreach \w/\m/\txt in {6/M1/{Chạy trên\\Kubernetes}, 9/M2/{Chạy qua\\Slurm}, 14/M3/{Đủ dữ liệu\\đánh giá}, 16/M4/{Nộp\\báo cáo}} {
+        \draw[orange!85!black, dashed, thick] (\w,0) -- (\w,-10.5);
+        \node[milestone] at (\w,-10.5) {};
+        \node[mlabel] at (\w,-10.8) {\textbf{\m}\\\txt};
+    }
+
+    % Chú thích
+    \begin{scope}[shift={(-7.3,-10.9)}]
+        \fill[BKTemplate] (0,0.2) rectangle (0.6,-0.3);
+        \node[anchor=west] at (0.6,0) {Hiện thực};
+        \fill[BKTemplate!50] (3.4,0.2) rectangle (4.0,-0.3);
+        \node[anchor=west] at (4.0,0) {Đánh giá};
+        \fill[black!40] (6.6,0.2) rectangle (7.2,-0.3);
+        \node[anchor=west] at (7.2,0) {Tổng hợp};
+        \node[anchor=west, font=\tiny] at (-0.2,-1.3) {(*) nếu được cấp quyền};
+    \end{scope}
+\end{tikzpicture}%

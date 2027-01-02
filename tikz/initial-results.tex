@@ -1,0 +1,38 @@
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw=BKTemplate, rounded corners=3pt, align=center, text width=2.15cm, minimum height=1.15cm},
+    done/.style={box, fill=BKTemplate, text=white},
+    partial/.style={box, fill=BKTemplate!25},
+    todo/.style={box, dashed, fill=white},
+    lane/.style={draw=BKTemplate!40, fill=BKTemplate!5, rounded corners=4pt},
+    lanelabel/.style={anchor=west, font=\scriptsize\bfseries, text=BKTemplate},
+    flow/.style={-{Latex}, thick, BKTemplate},
+    key/.style={text width=0.3cm, minimum height=0.24cm, inner sep=0pt, rounded corners=1pt}
+]
+    \draw[lane] (-0.1,2.75) rectangle (14.3,4.85);
+    \draw[lane] (-0.1,0.25) rectangle (14.3,2.35);
+    \node[lanelabel] at (0,4.6) {Môi trường và triển khai GitOps};
+    \node[lanelabel] at (0,2.1) {Hệ thống quản lý workflow};
+
+    \node[done] (a1) at (1.3,3.6)  {\textbf{CI}\\build image theo commit};
+    \node[done] (a2) at (4.2,3.6)  {\textbf{Docker Hub}\\thẻ \texttt{sha-*}};
+    \node[done] (a3) at (7.1,3.6)  {\textbf{Image Updater}\\cập nhật kho cấu hình};
+    \node[done] (a4) at (10.0,3.6) {\textbf{Argo CD}\\đồng bộ};
+    \node[done] (a5) at (12.9,3.6) {\textbf{Kubernetes}\\3 máy, dựng bằng Ansible};
+
+    \node[done]    (b1) at (1.3,1.1)  {\textbf{Mô hình dữ liệu, API}\\đã khai báo};
+    \node[partial] (b2) at (4.2,1.1)  {\textbf{Điều phối,\\lưu trữ}\\có khung mã};
+    \node[done]    (b3) at (7.1,1.1)  {\textbf{Mẫu Job}\\cho mỗi lần thực thi};
+    \node[todo]    (b4) at (10.0,1.1) {\texttt{slurm-bridge}\\chưa tích hợp};
+    \node[todo]    (b5) at (12.9,1.1) {\textbf{Số liệu đo}\\chưa có};
+
+    \foreach \p/\q in {a1/a2, a2/a3, a3/a4, a4/a5, b1/b2, b2/b3, b3/b4, b4/b5} \draw[flow] (\p) -- (\q);
+
+    \node[done, key] at (0.2,-0.15) {};
+    \node[anchor=west] at (0.4,-0.15) {đã có};
+    \node[partial, key] at (2.1,-0.15) {};
+    \node[anchor=west] at (2.3,-0.15) {đang làm};
+    \node[todo, key] at (4.5,-0.15) {};
+    \node[anchor=west] at (4.7,-0.15) {chưa làm};
+    \node[anchor=east, text=orange!70!black, font=\scriptsize\bfseries] at (14.3,-0.15) {Chưa chạy trọn một workflow nào};
+\end{tikzpicture}%
