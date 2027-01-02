@@ -1,0 +1,73 @@
+\section{Cơ sở lý thuyết}
+
+\begin{frame}
+  \frametitle{AI agent \& AI agent workflow}
+  \begin{figure}[hbt]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/ai-agent.png}
+    \caption{Các thành phần và đối tượng liên quan đến quá trình thực thi AI Agent}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Biểu diễn \& quản lý workflow}
+  \begin{figure}[hbt]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/dag-state-graph.png}
+    \caption{So sánh biểu diễn workflow bằng DAG và state graph}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Kubernetes, Slurm, Slinky}
+  \begin{figure}[hbt]
+    \centering
+    \includegraphics[width=0.370\textwidth]{images/slurm-bridge.png}
+    \caption{Cơ chế phối hợp lập lịch và thực thi giữa Kubernetes và Slurm thông qua slurm-bridge}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Giải pháp liên quan}
+  \begin{itemize}
+    \item Framework và nền tảng AI Agent: LangGraph, AutoGen, n8n
+    \item Hệ thống quản lý workflow khoa học: Nextflow
+          \begin{figure}[hbt]
+            \centering
+            \includegraphics[width=.9\textwidth]{images/nextflow.png}
+            \caption{Mô hình thực thi của Nextflow}
+          \end{figure}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Giải pháp liên quan}
+  \begin{itemize}
+    \item Workflow engine trên Kubernetes: Argo Workflows
+          \begin{figure}[hbt]
+            \centering
+            \includegraphics[width=.8\textwidth]{images/argo-workflow.png}
+            \caption{Kiến trúc Argo Workflows}
+          \end{figure}
+    \item Quản lý tài nguyên HPC và tích hợp Kubernetes:  Slurm, Slinky
+  \end{itemize}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Đối chiếu các giải pháp liên quan}
+  \begin{figure}[hbt]
+    \centering
+    \input{tikz/survey-matrix}
+    \caption{Mức độ hỗ trợ của các giải pháp, theo khảo sát tài liệu đến 12/2026}
+  \end{figure}
+\end{frame}
+
+\begin{frame}
+  \frametitle{Khoảng trống và hướng tiếp cận}
+  \begin{figure}[hbt]
+    \centering
+    \input{tikz/survey-gaps}
+    \caption{Vị trí của các giải pháp và ba khoảng trống mà đề tài giải quyết}
+  \end{figure}
+\end{frame}
+
