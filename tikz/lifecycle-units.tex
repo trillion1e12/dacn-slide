@@ -1,0 +1,29 @@
+% Management hierarchy and execution mapping for the proposed-solution slide.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    unit/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        inner sep=3pt, font=\scriptsize, minimum height=0.95cm, text width=2.55cm},
+    core/.style={unit, fill=BKTemplate, text=white, font=\scriptsize\bfseries},
+    job/.style={unit, fill=BKTemplate!14, text width=3.15cm},
+    flow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80},
+    card/.style={font=\tiny, text=BKTemplate, inner sep=1.5pt}
+]
+    \path[use as bounding box] (-0.05,-0.08) rectangle (14.15,5.35);
+
+    \node[unit] (def) at (1.70,4.15) {\textbf{Workflow}\\\textbf{Definition}};
+    \node[unit] (run) at (5.05,4.15) {\textbf{Workflow}\\\textbf{Run}};
+    \node[unit] (visit) at (8.40,4.15) {\textbf{Node Visit}};
+    \node[core] (te) at (11.85,4.15) {\textbf{Task}\\\textbf{Execution}};
+
+    \draw[flow] (def) -- (run) node[card, midway, above] {1:N};
+    \draw[flow] (run) -- (visit) node[card, midway, above] {1:N};
+    \draw[flow] (visit) -- (te) node[card, midway, above] {1:N};
+
+    \node[job] (kjob) at (11.85,2.25) {Kubernetes Job};
+    \node[job, text width=3.35cm] (sbx) at (7.55,2.25) {Job sandbox};
+    \draw[flow] (te) -- (kjob);
+    \draw[flow, dashed] (te.south) -- ++(0,-0.35) -| (sbx.north);
+
+    \node[font=\scriptsize, text=BKTemplate, align=center] at (7.05,0.85)
+        {Visit: một lần kích hoạt node. Attempt: một lần thử trong cùng Visit.};
+\end{tikzpicture}%

@@ -1,0 +1,31 @@
+% Compact Task Execution lifecycle for the 16:9 slide.
+\begin{tikzpicture}[
+    state/.style={draw=BKTemplate!55, fill=white, rounded corners=6pt,
+        minimum width=1.85cm, minimum height=0.62cm, font=\scriptsize\ttfamily},
+    final/.style={state, fill=BKTemplate!14},
+    arrow/.style={-{Latex[length=1.7mm]}, thick, draw=BKTemplate!80},
+    lbl/.style={font=\tiny, inner sep=1.4pt, align=center}
+]
+    \node[circle, fill=BKTemplate, inner sep=1.8pt] (init) at (-1.15,0) {};
+    \node[state] (pending) at (0.55,0) {pending};
+    \node[state] (waiting) at (3.55,0) {waiting};
+    \node[state] (running) at (6.55,0) {running};
+    \node[final] (failed) at (10.15,1.05) {failed};
+    \node[final] (succeeded) at (10.15,0) {succeeded};
+    \node[final] (canceled) at (10.15,-1.05) {canceled};
+
+    \draw[arrow] (init) -- (pending);
+    \draw[arrow] (pending) -- node[lbl, above] {đã gửi Job} (waiting);
+    \draw[arrow] (waiting) -- node[lbl, above] {Pod bắt đầu} (running);
+    \draw[arrow] (running) -- node[lbl, above] {kết quả đã lưu} (succeeded);
+    \draw[arrow] (running.north east) -- node[lbl, above, sloped] {lỗi} (failed.west);
+    \draw[arrow] (running.south east) -- node[lbl, below, sloped] {dừng} (canceled.west);
+
+    \draw[thick, BKTemplate!80] (pending.north) -- (0.55,1.55);
+    \draw[thick, BKTemplate!80] (waiting.north) -- (3.55,1.55);
+    \draw[arrow] (0.55,1.55) -| node[lbl, pos=0.28, above] {lỗi ánh xạ hoặc lỗi khi chờ} (failed.north);
+
+    \draw[thick, BKTemplate!80] (pending.south) -- (0.55,-1.55);
+    \draw[thick, BKTemplate!80] (waiting.south) -- (3.55,-1.55);
+    \draw[arrow] (0.55,-1.55) -| node[lbl, pos=0.28, below] {hủy hoặc hết ngân sách trước khi chạy} (canceled.south);
+\end{tikzpicture}%

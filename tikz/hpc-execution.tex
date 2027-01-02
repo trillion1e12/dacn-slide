@@ -1,0 +1,50 @@
+% Placement figure: package names only.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    block/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        inner sep=2.4pt, font=\scriptsize, minimum height=0.70cm, text width=3.35cm},
+    core/.style={block, fill=BKTemplate, text=white, font=\scriptsize\bfseries},
+    sched/.style={block, fill=BKTemplate!12, text width=3.05cm},
+    store/.style={block, fill=BKTemplate!14},
+    hpc/.style={draw=BKTemplate!55, densely dashdotted, rounded corners=3pt},
+    flow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80},
+    back/.style={-{Latex[length=1.8mm]}, thick, dashed, draw=BKTemplate!70},
+    heading/.style={font=\scriptsize\bfseries, text=BKTemplate}
+]
+    \path[use as bounding box] (-0.08,-0.08) rectangle (14.15,6.15);
+
+    \node[core, text width=4.2cm] (cp) at (7.05,5.78) {Control Plane};
+    \node[block, text width=4.2cm] (api) at (7.05,4.88) {Kubernetes API};
+    \draw[flow] (cp) -- (api);
+
+    \node[sched] (ks) at (3.85,3.92) {kube-scheduler};
+    \node[sched] (br) at (10.85,3.92) {slurm-bridge};
+    \draw[thick, BKTemplate!80] (api.south) -- (7.05,4.42);
+    \draw[thick, BKTemplate!80] (3.85,4.42) -- (10.85,4.42);
+    \draw[flow] (3.85,4.42) -- (ks.north);
+    \draw[flow] (10.85,4.42) -- (br.north);
+
+    \node[block, text width=3.45cm, minimum height=1.15cm] (mg) at (2.05,1.95)
+        {\textbf{Nút quản lý}\\Control Plane, Runner,\\sandbox};
+    \node[store, text width=3.45cm, minimum height=1.15cm] (inf) at (6.55,1.95)
+        {\textbf{GPU suy luận}\\vLLM};
+    \node[block, text width=3.35cm, minimum height=0.66cm] (slurm) at (11.55,2.55)
+        {Slurm};
+    \node[block, text width=3.35cm, minimum height=0.90cm] (comp) at (11.55,1.55)
+        {\textbf{Nút tính toán}\\Pod train};
+
+    \draw[flow] (ks.south) -- (3.85,3.28) -| (mg.north);
+    \draw[flow] (3.85,3.28) -| (inf.north);
+    \draw[flow] (br.south) -- (11.55,3.28) -- (slurm.north);
+    \draw[flow] (slurm) -- (comp);
+    \draw[back] (mg.east) -- (inf.west)
+        node[midway, above, font=\tiny] {suy luận};
+
+    \draw[hpc] (4.62,0.78) rectangle (13.95,3.12);
+    \node[heading, anchor=south east] at (13.90,3.18) {Hệ thống HPC};
+
+    \node[store, text width=6.8cm, minimum height=0.56cm] (fs) at (9.28,0.28)
+        {NFS};
+    \draw[flow, dashed, {Latex[length=1.8mm]}-{Latex[length=1.8mm]}]
+        (11.55,1.10) -- (11.55,0.56);
+\end{tikzpicture}%

@@ -1,0 +1,138 @@
+% Four architecture detail views, based on dacn-report and deployment clarifications.
+% Set architecturelayer to 1--4 before input. The left overview stays fixed.
+% Expansion guides indicate the selected layer, not execution/data-flow edges.
+\begin{tikzpicture}[
+    font=\small,
+    overview/.style={draw=BKTemplate!30, fill=BKTemplate!5,
+        rounded corners=4pt, text width=2.65cm, minimum height=1cm,
+        align=center, inner sep=4pt, text=BKTemplate,
+        font=\fontsize{9.5}{11.5}\selectfont},
+    panel/.style={draw=BKTemplate!35, fill=BKTemplate!3,
+        rounded corners=5pt, line width=0.7pt},
+    group/.style={draw=BKTemplate!30, fill=white, rounded corners=4pt},
+    heading/.style={font=\small\bfseries, text=BKTemplate, anchor=west},
+    module/.style={draw=BKTemplate!50, fill=white, rounded corners=3pt,
+        text width=2.1cm, minimum height=1.1cm, align=center,
+        inner sep=4pt, font=\fontsize{9.5}{11.5}\selectfont},
+    flow/.style={-{Latex[length=2mm]}, thick, draw=BKTemplate!75},
+    note/.style={font=\fontsize{9.5}{11.5}\selectfont,
+        text=BKTemplate, align=center}
+]
+    % Identical bounds prevent the overview from shifting between slides.
+    \path[use as bounding box] (0,-5.4) rectangle (14.4,0.65);
+    \node[font=\small\bfseries, text=BKTemplate] at (1.55,0.3)
+        {KIẾN TRÚC 4 LỚP};
+    \foreach \i/\layertext in {
+        1/{\textbf{1.} Quản lý\\workflow},
+        2/{\textbf{2.} Thực thi node\\và suy luận},
+        3/{\textbf{3.} Điều phối\\Kubernetes},
+        4/{\textbf{4.} Tài nguyên\\HPC}
+    } {
+        \ifnum\i=\architecturelayer\relax
+            \node[overview, fill=BKTemplate, draw=BKTemplate, text=white]
+                (arch-layer-\i) at (1.55,{-0.7-1.25*(\i-1)}) {\layertext};
+        \else
+            \node[overview] (arch-layer-\i)
+                at (1.55,{-0.7-1.25*(\i-1)}) {\layertext};
+        \fi
+    }
+    \path[fill=BKTemplate!5]
+        (arch-layer-\architecturelayer.north east) -- (4.2,0.55)
+        -- (4.2,-5.3) -- (arch-layer-\architecturelayer.south east) -- cycle;
+    \draw[BKTemplate!40, dashed]
+        (arch-layer-\architecturelayer.north east) -- (4.2,0.55);
+    \draw[BKTemplate!40, dashed]
+        (arch-layer-\architecturelayer.south east) -- (4.2,-5.3);
+    \draw[panel] (4.2,-5.3) rectangle (14.4,0.55);
+
+    \ifcase\architecturelayer\relax
+    \or
+        % Layer 1: Go management and Python graph engine share one Pod.
+        \node[heading] at (4.5,0.18) {Workflow Control Plane};
+        \draw[BKTemplate!50, dashed, rounded corners=3pt]
+            (4.4,-3.6) rectangle (14.2,-0.25);
+        \draw[group] (4.5,-3.45) rectangle (10.2,-0.35);
+        \node[heading] at (4.75,-0.7) {Quản lý thực thi (Go)};
+        \node[module] at (5.95,-1.55) {Kiểm tra\\workflow};
+        \node[module] at (8.75,-1.55) {Ánh xạ\\workload};
+        \node[module] at (5.95,-2.8) {Vòng đời\\Ngân sách};
+        \node[module] at (8.75,-2.8) {Theo dõi\\Đối soát};
+        \draw[group] (10.6,-3.45) rectangle (14.1,-0.35);
+        \node[note, font=\fontsize{10}{12}\selectfont\bfseries] at (12.35,-0.7)
+            {LangGraph (Python)};
+        \node[module, text width=2.65cm] at (12.35,-1.55)
+            {Trạng thái đồ thị};
+        \node[module, text width=2.65cm] at (12.35,-2.8)
+            {Điều phối node};
+        \draw[flow, {Latex}-{Latex}] (10.2,-2.2) -- (10.6,-2.2);
+        \node[note] at (9.3,-3.85) {Go và engine LangGraph chạy trong cùng một Pod.};
+        \node[module, text width=3.9cm] at (6.85,-4.65)
+            {\textbf{PostgreSQL}\\State, trace, checkpoint};
+        \node[module, text width=3.9cm] at (11.7,-4.65)
+            {\textbf{Garage}\\Artifact và log};
+    \or
+        % Layer 2: each node category, plus shared inference and isolated tools.
+        \node[heading] at (4.5,0.18) {Bộ chạy node và dịch vụ suy luận};
+        \node[module, text width=2cm, inner sep=3pt]
+            (task) at (5.75,-1.1) {Task Runner\\CPU / GPU};
+        \node[module, text width=2cm, inner sep=3pt]
+            (llm) at (8.15,-1.1) {LLM Runner};
+        \node[module, text width=2cm, inner sep=3pt]
+            (agent) at (10.55,-1.1) {Agent Runner};
+        \node[module, text width=2cm, inner sep=3pt]
+            (sandbox) at (12.95,-1.1) {Sandbox};
+        \node[module, text width=2.8cm]
+            (gateway) at (6.9,-2.9) {Model Gateway};
+        \node[module, text width=4cm]
+            (vllm) at (11.35,-2.9) {\textbf{vLLM dùng chung}\\Cụm nhóm / cụm trường};
+        \draw[BKTemplate!75, thick] (llm.south) -- (8.15,-2.0);
+        \draw[BKTemplate!75, thick] (agent.south) -- (10.55,-2.0) -- (6.9,-2.0);
+        \draw[flow] (6.9,-2.0) -- (gateway.north);
+        \draw[flow] (gateway.east) -- (vllm.west);
+        \node[note, text width=8.7cm] at (9.3,-4.15)
+            {Agent Runner: vòng lặp nội bộ bằng LangGraph.\\
+             Sandbox: Job riêng do Control Plane tạo.};
+        \node[note, text width=8.7cm, font=\fontsize{9.5}{11.5}\selectfont\bfseries] at (9.3,-4.9)
+            {Hạ tầng đã có: cụm CPU do nhóm tự dựng.};
+    \or
+        % Layer 3: Kubernetes resources and alternative scheduler choices.
+        \node[heading] at (4.5,0.18) {Tài nguyên và lập lịch Kubernetes};
+        \node[module, text width=3.6cm, minimum height=0.75cm]
+            (api) at (9.3,-0.65) {Kubernetes API};
+        \node[module, text width=2.55cm] (jobs) at (6.2,-2.0) {Jobs / Pods};
+        \node[module, text width=2.55cm] (services) at (9.3,-2.0)
+            {Deployments\\Services};
+        \node[module, text width=2.55cm] (volumes) at (12.4,-2.0) {PVC};
+        \draw[BKTemplate!75, thick] (api.south) -- (9.3,-1.25);
+        \draw[BKTemplate!75, thick] (6.2,-1.25) -- (12.4,-1.25);
+        \foreach \n/\x in {jobs/6.2,services/9.3,volumes/12.4} {
+            \draw[flow] (\x,-1.25) -- (\n.north);
+        }
+        \node[heading] at (4.7,-2.95) {Hai hướng lập lịch};
+        \node[module, text width=3.85cm] at (6.95,-3.85)
+            {\textbf{kube-scheduler}\\Nhóm worker Kubernetes};
+        \node[module, text width=3.85cm] at (11.65,-3.85)
+            {\textbf{Slinky / slurm-bridge}\\Workload HPC};
+        \node[note, text width=9cm] at (9.3,-4.95)
+            {Control Plane tạo và theo dõi workload qua Kubernetes API.};
+    \or
+        % Layer 4: Slurm allocation and the HPC shared filesystem.
+        % The team's existing CPU cluster is stated separately in layer 2;
+        % this diagram does not claim that it is managed by Slurm.
+        \node[heading] at (4.5,0.18) {Cấp phát tài nguyên HPC};
+        \node[module, text width=5.4cm]
+            (slurm) at (9.3,-1.0) {\textbf{Slurm controller}\\Hàng đợi và cấp phát};
+        \node[module, text width=3.75cm] (cpu) at (6.95,-2.75) {Nút tính toán CPU};
+        \node[module, text width=3.75cm] (gpu) at (11.65,-2.75) {Nút tính toán GPU};
+        \draw[BKTemplate!75, thick] (slurm.south) -- (9.3,-1.85);
+        \draw[BKTemplate!75, thick] (6.95,-1.85) -- (11.65,-1.85);
+        \draw[flow] (6.95,-1.85) -- (cpu.north);
+        \draw[flow] (11.65,-1.85) -- (gpu.north);
+        \node[module, text width=5.4cm] (fs) at (9.3,-4.2)
+            {\textbf{NFS}\\Dataset và checkpoint mô hình};
+        \draw[flow, dashed, {Latex}-{Latex}] (cpu.south) -- (cpu.south |- fs.north);
+        \draw[flow, dashed, {Latex}-{Latex}] (gpu.south) -- (gpu.south |- fs.north);
+        \node[note, text width=9cm] at (9.3,-5.0)
+            {Slurm cấp phát tài nguyên; Kubernetes thực thi container.};
+    \fi
+\end{tikzpicture}%

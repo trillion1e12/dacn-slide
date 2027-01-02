@@ -1,0 +1,34 @@
+% Compact error classes and Control Plane recovery for the slide.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    col/.style={draw=BKTemplate!35, fill=BKTemplate!4, rounded corners=3pt},
+    item/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=left,
+        inner sep=3.2pt, font=\scriptsize, text width=5.85cm, minimum height=0.72cm},
+    heading/.style={font=\scriptsize\bfseries, text=BKTemplate},
+    note/.style={draw=BKTemplate, fill=BKTemplate, text=white, rounded corners=3pt,
+        align=center, font=\scriptsize, inner sep=4pt, text width=13.2cm}
+]
+    \path[use as bounding box] (-0.05,-0.05) rectangle (14.15,5.25);
+
+    \draw[col] (0.10,1.25) rectangle (6.90,5.15);
+    \draw[col] (7.20,1.25) rectangle (14.00,5.15);
+    \node[heading] at (3.50,4.88) {Theo nguyên nhân};
+    \node[heading] at (10.60,4.88) {Control Plane khởi động lại};
+
+    \node[item] at (3.50,4.05)
+        {\textbf{Chương trình.} Báo lỗi hoặc kết thúc.};
+    \node[item] at (3.50,3.10)
+        {\textbf{Hạ tầng.} Thử lại, giữ đầu vào Visit.};
+    \node[item] at (3.50,2.15)
+        {\textbf{Quản lý.} Đối soát workload, checkpoint.};
+
+    \node[item] at (10.60,4.05)
+        {1. Tải Run chưa kết thúc.};
+    \node[item] at (10.60,3.10)
+        {2. Đối soát Job, Pod, Slurm.};
+    \node[item] at (10.60,2.15)
+        {3. Theo dõi tiếp, lưu kết quả.};
+
+    \node[note] at (7.05,0.55)
+        {Định danh: \texttt{(run, node, visit, attempt)}.};
+\end{tikzpicture}%

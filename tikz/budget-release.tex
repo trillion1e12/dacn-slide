@@ -1,0 +1,33 @@
+% Budget limits, GPU-hour accounting, and stop/release flow.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    chip/.style={draw=BKTemplate, fill=BKTemplate, text=white, rounded corners=3pt,
+        align=center, font=\scriptsize\bfseries, minimum height=0.78cm, text width=3.55cm},
+    budgetstep/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        inner sep=3pt, font=\scriptsize, minimum height=1.05cm, text width=3.85cm},
+    note/.style={draw=BKTemplate!35, fill=BKTemplate!6, rounded corners=3pt,
+        align=center, font=\scriptsize, inner sep=4pt, text width=13.2cm},
+    flow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80}
+]
+    \path[use as bounding box] (-0.05,-0.05) rectangle (14.15,5.25);
+
+    \node[chip] at (2.25,4.75) {Số vòng lặp};
+    \node[chip] at (7.05,4.75) {Thời gian};
+    \node[chip] at (11.85,4.75) {GPU-hour};
+
+    \node[note, text width=13.3cm, minimum height=0.78cm] at (7.05,3.65)
+        {$U_{\mathrm{GPU}}=\sum_i g_i t_i/3600$
+         \quad $g_i$: GPU được cấp; $t_i$: thời gian cấp phát};
+
+    \node[budgetstep] (pre) at (2.25,2.15)
+        {\textbf{Trước}\\kiểm tra ngân sách};
+    \node[budgetstep] (run) at (7.05,2.15)
+        {\textbf{Trong khi chạy}\\cập nhật; đạt hạn thì dừng};
+    \node[budgetstep] (stop) at (11.85,2.15)
+        {\textbf{Khi dừng}\\thu hồi Job, giải phóng};
+    \draw[flow] (pre) -- (run);
+    \draw[flow] (run) -- (stop);
+
+    \node[note, minimum height=0.72cm] at (7.05,0.62)
+        {Token suy luận ghi riêng. GPU-hour vLLM không quy cho một Run.};
+\end{tikzpicture}%

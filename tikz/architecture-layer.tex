@@ -1,0 +1,118 @@
+% Compact layer detail views. Set \architecturelayer to 1--4 before input.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    pill/.style={draw=BKTemplate!35, fill=BKTemplate!6, rounded corners=2pt,
+        align=center, inner sep=1.2pt, font=\tiny, text=BKTemplate,
+        minimum height=0.54cm, text width=1.78cm},
+    pillon/.style={pill, fill=BKTemplate, draw=BKTemplate, text=white,
+        font=\tiny\bfseries},
+    panel/.style={draw=BKTemplate!35, fill=BKTemplate!3, rounded corners=3pt},
+    group/.style={draw=BKTemplate!40, fill=white, rounded corners=2pt},
+    heading/.style={font=\scriptsize\bfseries, text=BKTemplate, anchor=west},
+    mod/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        inner sep=1.7pt, font=\scriptsize, minimum height=0.48cm, text width=1.48cm},
+    core/.style={mod, fill=BKTemplate, text=white, font=\scriptsize\bfseries},
+    store/.style={mod, fill=BKTemplate!14},
+    flow/.style={-{Latex[length=1.4mm]}, thick, draw=BKTemplate!80},
+    back/.style={-{Latex[length=1.4mm]}, thick, dashed, draw=BKTemplate!70},
+    lbl/.style={font=\tiny, align=center, fill=white, inner sep=1pt}
+]
+    \path[use as bounding box] (-0.04,-0.04) rectangle (8.28,5.22);
+
+    \foreach \i/\txt in {
+        1/{1. Quản lý\\workflow},
+        2/{2. Thực thi\\và suy luận},
+        3/{3. Điều phối\\Kubernetes},
+        4/{4. Tài nguyên\\HPC}
+    } {
+        \ifnum\i=\architecturelayer\relax
+            \node[pillon] (strip-\i) at ({1.04+2.05*(\i-1)},4.90) {\txt};
+        \else
+            \node[pill] (strip-\i) at ({1.04+2.05*(\i-1)},4.90) {\txt};
+        \fi
+    }
+
+    \draw[panel] (0,0.10) rectangle (8.22,4.52);
+
+    \ifcase\architecturelayer\relax
+    \or
+        \node[heading] at (0.16,4.32) {Control Plane};
+        \draw[group] (0.18,2.08) rectangle (3.78,4.14);
+        \node[heading] at (0.28,3.94) {Go};
+        \node[mod, text width=1.42cm] at (1.12,3.42) {Kiểm tra};
+        \node[mod, text width=1.42cm] at (2.82,3.42) {Ánh xạ};
+        \node[mod, text width=1.42cm] at (1.12,2.68) {Ngân sách};
+        \node[mod, text width=1.42cm] at (2.82,2.68) {Theo dõi};
+
+        \draw[group] (4.02,2.08) rectangle (7.96,4.14);
+        \node[heading] at (4.12,3.94) {LangGraph};
+        \node[mod, text width=2.15cm] at (5.99,3.42) {Shared state};
+        \node[mod, text width=2.15cm] at (5.99,2.68) {Điều phối đồ thị};
+        \draw[{Latex[length=1.4mm]}-{Latex[length=1.4mm]}, thick, BKTemplate!80]
+            (3.78,3.08) -- (4.02,3.08);
+
+        \node[store, text width=1.88cm, minimum height=0.50cm] (pg) at (1.95,1.00)
+            {PostgreSQL};
+        \node[store, text width=1.88cm, minimum height=0.50cm] (garage) at (4.25,1.00)
+            {Garage};
+        \draw[flow] (1.95,2.08) -- (pg.north);
+        \draw[back] (2.95,2.08) -- (garage.north);
+        \draw[back] (5.99,2.08) -- (5.99,0.38) -- (1.95,0.38) -- (pg.south);
+    \or
+        \node[heading] at (0.16,4.32) {Runner, sandbox, suy luận};
+        \node[mod, text width=1.48cm] (runner) at (1.28,3.12) {Runner};
+        \node[core, text width=1.92cm] (cp) at (4.05,3.12) {Control Plane};
+        \node[mod, text width=1.48cm] (sandbox) at (6.82,3.12) {Sandbox};
+        \draw[flow] ([yshift=0.10cm]cp.west) -- ([yshift=0.10cm]runner.east);
+        \draw[back] ([yshift=-0.10cm]runner.east) -- ([yshift=-0.10cm]cp.west);
+        \draw[flow] (cp) -- (sandbox);
+
+        \node[mod, text width=2.05cm] (gw) at (1.48,1.22) {Model Gateway};
+        \node[store, text width=1.48cm] (vllm) at (4.15,1.22) {vLLM};
+        \draw[flow] (runner) -- (gw);
+        \draw[flow] (gw) -- (vllm);
+    \or
+        \node[heading] at (0.16,4.32) {Go gọi Kubernetes API};
+        \node[core, text width=2.25cm] (cp) at (4.05,3.88) {Control Plane};
+        \node[mod, text width=2.25cm] (api) at (4.05,3.18) {Kubernetes API};
+        \draw[flow] (cp) -- (api);
+
+        \node[mod, text width=1.28cm] (jobs) at (1.08,2.22) {Job nhẹ};
+        \node[mod, text width=1.62cm] (dep) at (2.78,2.22) {Deployments};
+        \node[mod, text width=1.28cm] (train) at (5.18,2.22) {Job train};
+        \node[mod, text width=1.05cm] (pvc) at (7.12,2.22) {PVC};
+        \draw[thick, BKTemplate!80] (api.south) -- (4.05,2.70);
+        \draw[thick, BKTemplate!80] (1.08,2.70) -- (7.12,2.70);
+        \draw[flow] (1.08,2.70) -- (jobs.north);
+        \draw[flow] (2.78,2.70) -- (dep.north);
+        \draw[flow] (5.18,2.70) -- (train.north);
+        \draw[flow] (7.12,2.70) -- (pvc.north);
+
+        \node[mod, text width=2.15cm, minimum height=0.50cm, font=\tiny] (ks) at (1.95,0.95)
+            {kube-scheduler};
+        \node[mod, text width=1.82cm, minimum height=0.50cm] (br) at (6.05,0.95)
+            {slurm-bridge};
+        \draw[flow] (jobs.south) -- ++(0,-0.12) -| ([xshift=-0.48cm]ks.north)
+            node[lbl, pos=0.55, left] {nhẹ};
+        \draw[flow] (dep.south) -- ++(0,-0.12) -| ([xshift=0.48cm]ks.north);
+        \draw[flow] (train.south) -- (5.18,1.46) -- (6.05,1.46) -- (br.north)
+            node[lbl, pos=0.30, above] {train};
+    \or
+        \node[heading] at (0.16,4.32) {Hệ thống HPC};
+        \draw[group] (0.18,1.72) rectangle (3.62,4.14);
+        \node[heading] at (0.28,3.94) {GPU suy luận};
+        \node[store, text width=1.78cm, minimum height=0.50cm] at (1.90,2.82) {vLLM};
+
+        \draw[group] (3.90,1.72) rectangle (7.55,4.14);
+        \node[heading] at (4.00,3.94) {Nút tính toán};
+        \node[core, text width=1.88cm, minimum height=0.50cm] (slurm) at (5.72,3.32) {Slurm};
+        \node[mod, text width=1.88cm, minimum height=0.50cm] (pod) at (5.72,2.42)
+            {Pod train};
+        \draw[flow] (slurm) -- (pod);
+
+        \node[store, text width=2.35cm, minimum height=0.50cm] (fs) at (4.28,0.82)
+            {NFS};
+        \draw[flow, dashed, {Latex[length=1.4mm]}-{Latex[length=1.4mm]}]
+            (pod.south) -- (pod.south |- fs.north);
+    \fi
+\end{tikzpicture}%

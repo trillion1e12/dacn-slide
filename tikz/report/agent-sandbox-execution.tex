@@ -1,0 +1,34 @@
+% Slide-sized redraw of agent, sandbox, and shared inference.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    block/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        inner sep=2.6pt, font=\scriptsize, minimum height=0.78cm, text width=3.15cm},
+    core/.style={block, fill=BKTemplate, text=white, font=\scriptsize\bfseries},
+    store/.style={block, fill=BKTemplate!14},
+    flow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80},
+    back/.style={-{Latex[length=1.8mm]}, thick, dashed, draw=BKTemplate!70},
+    lbl/.style={font=\tiny, align=center, fill=white, inner sep=1pt}
+]
+    \path[use as bounding box] (-0.15,-0.08) rectangle (14.15,5.15);
+
+    \node[block] (runner) at (1.95,3.85) {Runner};
+    \node[core] (cp) at (7.05,3.85) {Control Plane};
+    \node[block] (code) at (12.15,3.85) {Sandbox};
+
+    \draw[flow] ([yshift=0.16cm]runner.east) -- ([yshift=0.16cm]cp.west)
+        node[lbl, midway, above] {(1) gọi};
+    \draw[back] ([yshift=-0.16cm]cp.west) -- ([yshift=-0.16cm]runner.east)
+        node[lbl, midway, below] {(4) kết quả};
+    \draw[flow] ([yshift=0.16cm]cp.east) -- ([yshift=0.16cm]code.west)
+        node[lbl, midway, above] {(2) tạo};
+    \draw[back] ([yshift=-0.16cm]code.west) -- ([yshift=-0.16cm]cp.east)
+        node[lbl, midway, below] {(3) kết quả};
+
+    \node[block] (gw) at (1.95,1.45) {Model Gateway};
+    \node[store, text width=3.85cm] (vllm) at (7.05,1.45) {vLLM};
+
+    \draw[flow] (runner.south) -- (gw.north)
+        node[lbl, midway, right] {suy luận};
+    \draw[flow] (gw) -- (vllm)
+        node[lbl, midway, above] {định tuyến};
+\end{tikzpicture}%

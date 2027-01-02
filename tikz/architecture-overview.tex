@@ -1,0 +1,49 @@
+% Architecture overview as a compact UML-style package diagram.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    pkg/.style={draw=BKTemplate!70, fill=BKTemplate!4},
+    tab/.style={draw=BKTemplate!70, fill=BKTemplate!10},
+    tabname/.style={font=\scriptsize\bfseries, text=BKTemplate, anchor=west},
+    elem/.style={draw=BKTemplate!55, fill=white, align=center,
+        inner sep=2.4pt, font=\scriptsize, minimum height=0.56cm}
+]
+    \path[use as bounding box] (-0.05,-0.05) rectangle (12.25,5.55);
+
+    % Quản lý workflow
+    \draw[tab] (0.20,5.05) rectangle (3.35,5.42);
+    \node[tabname] at (0.32,5.23) {Quản lý workflow};
+    \draw[pkg] (0.20,2.88) rectangle (5.95,5.05);
+    \node[elem, text width=2.15cm] at (1.70,4.38) {Go};
+    \node[elem, text width=2.15cm] at (4.45,4.38) {LangGraph};
+    \node[elem, text width=2.15cm] at (1.70,3.52) {PostgreSQL};
+    \node[elem, text width=2.15cm] at (4.45,3.52) {Garage};
+
+    % Thực thi và suy luận
+    \draw[tab] (6.30,5.05) rectangle (9.85,5.42);
+    \node[tabname] at (6.42,5.23) {Thực thi và suy luận};
+    \draw[pkg] (6.30,2.88) rectangle (12.05,5.05);
+    \node[elem, text width=2.15cm] at (7.80,4.38) {Runner};
+    \node[elem, text width=2.15cm] at (10.55,4.38) {Sandbox};
+    \node[elem, text width=2.15cm] at (7.80,3.52) {Model Gateway};
+    \node[elem, text width=2.15cm] at (10.55,3.52) {vLLM};
+
+    % Điều phối Kubernetes
+    \draw[tab] (0.20,2.22) rectangle (3.85,2.59);
+    \node[tabname] at (0.32,2.40) {Điều phối Kubernetes};
+    \draw[pkg] (0.20,0.18) rectangle (5.95,2.22);
+    \node[elem, text width=1.62cm] at (1.18,1.55) {K8s API};
+    \node[elem, text width=1.62cm] at (3.08,1.55) {Jobs / Pods};
+    \node[elem, text width=1.68cm] at (4.98,1.55) {Deployments};
+    \node[elem, text width=1.62cm] at (1.18,0.78) {PVC};
+    \node[elem, text width=1.72cm, font=\tiny] at (3.08,0.78) {kube-scheduler};
+    \node[elem, text width=1.68cm] at (4.98,0.78) {slurm-bridge};
+
+    % Tài nguyên HPC
+    \draw[tab] (6.30,2.22) rectangle (9.35,2.59);
+    \node[tabname] at (6.42,2.40) {Tài nguyên HPC};
+    \draw[pkg] (6.30,0.18) rectangle (12.05,2.22);
+    \node[elem, text width=2.15cm] at (7.80,1.55) {GPU suy luận};
+    \node[elem, text width=2.15cm] at (10.55,1.55) {Slurm};
+    \node[elem, text width=2.15cm] at (7.80,0.78) {Nút tính toán};
+    \node[elem, text width=2.15cm] at (10.55,0.78) {NFS};
+\end{tikzpicture}%

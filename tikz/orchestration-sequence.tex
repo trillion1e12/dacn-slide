@@ -1,0 +1,47 @@
+% Compact node-orchestration sequence for the 16:9 slide.
+% LangGraph owns shared state; Go transports node I/O and creates Jobs.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    participant/.style={draw=BKTemplate, fill=BKTemplate, text=white, rounded corners=2pt,
+        minimum width=3.55cm, minimum height=0.62cm, align=center,
+        font=\scriptsize\bfseries},
+    lifeline/.style={dashed, BKTemplate!45},
+    message/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!85},
+    response/.style={-{Latex[length=1.8mm]}, thick, dashed, draw=BKTemplate!70},
+    msg/.style={font=\tiny, align=center, fill=white, inner sep=1.2pt}
+]
+    \path[use as bounding box] (-0.15,-0.08) rectangle (14.15,6.15);
+
+    \node[participant] (lg) at (2.15,5.78) {LangGraph};
+    \node[participant] (go) at (7.05,5.78) {Go};
+    \node[participant] (k8s) at (11.95,5.78) {Kubernetes};
+
+    \draw[lifeline] (2.15,5.45) -- (2.15,0.35);
+    \draw[lifeline] (7.05,5.45) -- (7.05,0.35);
+    \draw[lifeline] (11.95,5.45) -- (11.95,0.35);
+
+    \draw[BKTemplate!35, rounded corners=2pt] (0.35,0.55) rectangle (13.75,5.25);
+    \node[anchor=west, font=\tiny\bfseries, text=BKTemplate] at (0.48,5.05)
+        {Lặp đến khi đồ thị kết thúc};
+
+    \draw[message] (2.15,4.52) -- ++(0.55,0) -- ++(0,-0.28) -- ++(-0.55,0);
+    \node[msg, anchor=west] at (2.85,4.38) {Đọc shared state};
+
+    \draw[response] (2.15,3.78) -- (7.05,3.78)
+        node[msg, midway, above] {Đầu vào node};
+
+    \draw[message] (7.05,3.18) -- ++(0.55,0) -- ++(0,-0.28) -- ++(-0.55,0);
+    \node[msg, anchor=west] at (7.75,3.04) {Ngân sách, URL};
+
+    \draw[message] (7.05,2.48) -- (11.95,2.48)
+        node[msg, midway, above] {Tạo Job};
+
+    \draw[response] (11.95,1.88) -- (7.05,1.88)
+        node[msg, midway, above] {Kết quả};
+
+    \draw[message] (7.05,1.28) -- (2.15,1.28)
+        node[msg, midway, above] {Resume};
+
+    \draw[message] (2.15,0.78) -- ++(0.55,0) -- ++(0,-0.22) -- ++(-0.55,0);
+    \node[msg, anchor=west] at (2.85,0.67) {Ghi state, chọn node kế};
+\end{tikzpicture}%

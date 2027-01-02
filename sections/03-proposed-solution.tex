@@ -1,7 +1,221 @@
 \section{Giải pháp đề xuất}
 
+% 15 slide nội dung: 1 tổng quan kiến trúc, 4 chi tiết lớp, 10 cơ chế.
+% Nguồn: dacn-report/text/giai-phap-de-xuat.tex.
+% Các cơ chế dưới đây là thiết kế đề xuất, không phải kết quả đã kiểm chứng.
+% Lời dẫn nằm trong comment.
+
+% 01 | Nguồn: Tổng quan giải pháp và kiến trúc hệ thống.
+% Lời dẫn: Từ ba khoảng trống đã khảo sát, nhóm đề xuất một lớp quản lý
+% liên kết logic workflow, workload và thông tin của từng lần thực nghiệm.
+% Các package biểu diễn trách nhiệm. Kubernetes chạy mọi container;
+% Slurm chỉ cấp nút tính toán.
 \begin{frame}
-  \frametitle{...}
-  5-6 slide
+  \frametitle{Tổng quan kiến trúc}
+  \centering
+  \input{tikz/architecture-overview}
 \end{frame}
 
+% 02 | Nguồn: Cơ chế quản lý và thực thi workflow trên Kubernetes.
+% Lời dẫn: Control Plane gồm Go quản lý thực thi và LangGraph điều phối đồ thị,
+% chạy trong cùng một Pod. LangGraph giữ shared state; Go chuyển đầu vào,
+% đầu ra của node. LangGraph không tạo workload. Kubernetes API vẽ ở lớp 3.
+\begin{frame}
+  \frametitle{Lớp 1 --- Quản lý workflow}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \def\architecturelayer{1}
+      \resizebox{\linewidth}{!}{\input{tikz/architecture-layer}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \textbf{Go}\\
+      Kiểm tra định nghĩa, ánh xạ workload, giữ ngân sách và theo dõi lần chạy.\\[0.48em]
+      \textbf{LangGraph}\\
+      Giữ shared state, chọn node kế tiếp. Không tạo workload.\\[0.48em]
+      \textbf{PostgreSQL}\\
+      Lưu metadata Run, trạng thái thực thi và checkpoint LangGraph.\\[0.48em]
+      \textbf{Garage}\\
+      Lưu artifact: prompt, phản hồi, mã nguồn, log và báo cáo.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 03 | Nguồn: Lựa chọn và tổ chức các đơn vị thực thi;
+% Thực thi tác nhân và công cụ; Tổ chức dịch vụ suy luận dùng chung.
+% Lời dẫn: Runner là Job trên nhóm nút quản lý. Khi cần suy luận,
+% Runner gọi Gateway; vLLM chạy trên GPU suy luận. Sandbox chỉ tạo
+% khi cần cô lập mã.
+\begin{frame}
+  \frametitle{Lớp 2 --- Thực thi và suy luận}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \def\architecturelayer{2}
+      \resizebox{\linewidth}{!}{\input{tikz/architecture-layer}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \textbf{Runner}\\
+      Job chạy node trên nhóm nút quản lý.\\[0.42em]
+      \textbf{Control Plane}\\
+      Tạo Runner và nhận yêu cầu tạo sandbox.\\[0.42em]
+      \textbf{Sandbox}\\
+      Job phụ trợ, cô lập mã không tin cậy.\\[0.42em]
+      \textbf{Model Gateway}\\
+      Định tuyến yêu cầu suy luận và ghi token.\\[0.42em]
+      \textbf{vLLM}\\
+      Dịch vụ suy luận dùng chung trên GPU.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 04 | Nguồn: Ánh xạ yêu cầu tài nguyên; kiến trúc tích hợp HPC.
+% Lời dẫn: Chỉ Go gọi Kubernetes API. kube-scheduler gán nút quản lý,
+% Runner, sandbox và vLLM. slurm-bridge chuyển Job train sang Slurm.
+\begin{frame}
+  \frametitle{Lớp 3 --- Điều phối Kubernetes}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \def\architecturelayer{3}
+      \resizebox{\linewidth}{!}{\input{tikz/architecture-layer}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \textbf{Control Plane}\\
+      Thành phần duy nhất gọi Kubernetes API.\\[0.28em]
+      \textbf{Kubernetes API}\\
+      Nhận yêu cầu tạo và theo dõi workload.\\[0.28em]
+      \textbf{Job nhẹ / Deployments}\\
+      Runner, sandbox, Gateway và vLLM.\\[0.28em]
+      \textbf{Job train}\\
+      Workload nặng, chuyển sang Slurm.\\[0.28em]
+      \textbf{PVC}\\
+      Gắn dataset và thư mục Run vào Pod.\\[0.28em]
+      \textbf{kube-scheduler}\\
+      Gán Pod lên nút quản lý và GPU suy luận.\\[0.28em]
+      \textbf{slurm-bridge}\\
+      Đưa Job train sang hàng đợi Slurm.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 05 | Nguồn: Phương án tích hợp với môi trường HPC.
+% Lời dẫn: GPU suy luận giữ vLLM dài hạn. Slurm cấp nút tính toán;
+% kubelet chạy Pod train. NFS giữ dataset và checkpoint.
+\begin{frame}
+  \frametitle{Lớp 4 --- Tài nguyên HPC}
+  \begin{columns}[T]
+    \begin{column}{0.42\textwidth}
+      \centering
+      \def\architecturelayer{4}
+      \resizebox{\linewidth}{!}{\input{tikz/architecture-layer}}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \small
+      \textbf{GPU suy luận}\\
+      Giữ vLLM dài hạn, không đi qua Slurm.\\[0.42em]
+      \textbf{vLLM}\\
+      Phục vụ suy luận dùng chung cho các Run.\\[0.42em]
+      \textbf{Slurm}\\
+      Cấp nút tính toán cho Job train.\\[0.42em]
+      \textbf{Nút tính toán}\\
+      kubelet vẫn chạy Pod train trên nút đã cấp.\\[0.42em]
+      \textbf{NFS}\\
+      Dataset, checkpoint và thư mục của từng Run.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% 06 | Nguồn: Mô hình biểu diễn AI Agent workflow.
+% Lời dẫn: Dùng một workflow minh họa. Đồ thị giữ nguyên,
+% nhưng kết quả đánh giá quyết định đường đi và số lần thăm mỗi node.
+\begin{frame}
+  \frametitle{Biểu diễn workflow bằng đồ thị trạng thái}
+  \centering
+  \input{tikz/report/workflow-state-graph}
+\end{frame}
+
+% 07 | Nguồn: Mô hình các thực thể quản lý; đơn vị thực thi.
+% Lời dẫn: Quay lại train do vòng lặp là một visit mới.
+% Thử lại vì sự cố hạ tầng là một attempt mới trong cùng visit.
+\begin{frame}
+  \frametitle{Đơn vị quản lý và đơn vị thực thi}
+  \centering
+  \input{tikz/lifecycle-units}
+\end{frame}
+
+% 08 | Nguồn: Cơ chế ánh xạ workflow.
+% Lời dẫn: Cố định kế hoạch khi khởi tạo Run. Khi node chạy, LangGraph
+% đưa đầu vào từ shared state; Go kiểm tra ngân sách và cấp URL artifact.
+\begin{frame}
+  \frametitle{Ánh xạ workflow ở hai thời điểm}
+  \centering
+  \input{tikz/two-phase-mapping}
+\end{frame}
+
+% 09 | Nguồn: Điều phối và quản lý quan hệ phụ thuộc.
+% Lời dẫn: LangGraph đọc shared state, interrupt kèm đầu vào node.
+% Go tạo Job rồi resume; LangGraph mới ghi state và chọn node kế tiếp.
+\begin{frame}
+  \frametitle{Chu trình điều phối một node}
+  \centering
+  \input{tikz/orchestration-sequence}
+\end{frame}
+
+% 10 | Nguồn: Thực thi tác nhân và công cụ; dịch vụ suy luận dùng chung.
+% Lời dẫn: Một agent có thể gọi mô hình nhiều lần trong cùng Job.
+% Chỉ việc chạy mã cần cô lập mới phát sinh workload sandbox phụ trợ.
+\begin{frame}
+  \frametitle{Thực thi Runner, sandbox và suy luận dùng chung}
+  \centering
+  \input{tikz/report/agent-sandbox-execution}
+\end{frame}
+
+% 11 | Nguồn: Phương án tích hợp HPC; phân vùng tài nguyên.
+% Lời dẫn: Ba nhóm nút. kube-scheduler gán nhóm quản lý và GPU suy luận.
+% Slurm cấp nút tính toán; kubelet vẫn chạy Pod train trên HPC.
+\begin{frame}
+  \frametitle{Phân vùng tài nguyên và hai hướng lập lịch}
+  \centering
+  \input{tikz/hpc-execution}
+\end{frame}
+
+% 12 | Nguồn: Kiểm soát ngân sách và giải phóng tài nguyên.
+% Lời dẫn: GPU-hour theo tài nguyên thực tế được cấp và thời gian cấp phát,
+% kể cả lần thất bại. Token suy luận được ghi nhận riêng.
+\begin{frame}
+  \frametitle{Kiểm soát ngân sách và thu hồi tài nguyên}
+  \centering
+  \input{tikz/budget-release}
+\end{frame}
+
+% 13 | Nguồn: Quản lý trạng thái và vòng đời thực thi.
+% Lời dẫn: Trạng thái chương trình, cấp phát và workflow là các lớp
+% thông tin khác nhau, cần được đối soát.
+\begin{frame}
+  \frametitle{Quản lý vòng đời và trạng thái thực thi}
+  \centering
+  \input{tikz/report/task-execution-state-machine}
+\end{frame}
+
+% 14 | Nguồn: Xử lý lỗi và phục hồi quá trình thực thi.
+% Lời dẫn: Lỗi chương trình có thể dẫn đến sửa mã; mất nút dẫn đến retry;
+% Control Plane khởi động lại cần tìm workload cũ trước khi tạo việc mới.
+\begin{frame}
+  \frametitle{Xử lý lỗi và phục hồi sau gián đoạn}
+  \centering
+  \input{tikz/error-recovery}
+\end{frame}
+
+% 15 | Nguồn: Lưu trữ và truy vết thông tin thực nghiệm.
+% Lời dẫn: Workload đọc và ghi artifact qua URL ký sẵn.
+% Kết quả cuối cùng gắn với cấu hình và toàn bộ diễn biến tạo ra nó.
+% Chuyển ý: phần tiếp theo trình bày kế hoạch hiện thực và kiểm chứng.
+\begin{frame}
+  \frametitle{Lưu trữ và xem lại quá trình thực nghiệm}
+  \centering
+  \input{tikz/report/experiment-storage-flow}
+\end{frame}

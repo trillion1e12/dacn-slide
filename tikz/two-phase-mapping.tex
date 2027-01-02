@@ -1,0 +1,43 @@
+% Landscape two-phase mapping, adapted from dacn-report/tikz/workflow-two-phase-mapping.tex.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    phase/.style={draw=BKTemplate!35, fill=BKTemplate!4, rounded corners=3pt},
+    input/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        inner sep=2.2pt, font=\scriptsize, minimum height=0.72cm, text width=1.42cm},
+    proc/.style={draw=BKTemplate, fill=BKTemplate, text=white, rounded corners=2pt,
+        align=center, font=\scriptsize\bfseries, minimum height=0.78cm, text width=5.55cm},
+    result/.style={draw=BKTemplate!55, fill=BKTemplate!14, rounded corners=2pt,
+        align=center, font=\scriptsize, minimum height=0.78cm, text width=5.55cm},
+    flow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80},
+    heading/.style={font=\scriptsize\bfseries, text=BKTemplate}
+]
+    \path[use as bounding box] (-0.05,-0.08) rectangle (14.15,5.85);
+
+    \draw[phase] (0.05,0.45) rectangle (6.85,5.75);
+    \draw[phase] (7.25,0.45) rectangle (14.05,5.75);
+    \node[heading] at (3.45,5.48) {Khi khởi tạo Workflow Run};
+    \node[heading] at (10.65,5.48) {Khi node được kích hoạt};
+
+    \node[input] (w) at (1.05,4.55) {$W$\\Definition};
+    \node[input] (r) at (2.65,4.55) {$R$\\RunSpec};
+    \node[input] (c) at (4.25,4.55) {$C$\\danh mục};
+    \node[input] (h) at (5.85,4.55) {$H$\\hạ tầng};
+    \node[proc] (ms) at (3.45,3.25) {$M_{\mathrm{static}}$: kiểm tra, liên kết};
+    \node[result] (plan) at (3.45,1.95) {Execution Plan $P$\\lưu cố định theo Run};
+    \foreach \n in {w,r,c,h} \draw[thick, BKTemplate!80] (\n.south) -- (\n.south |- 0,3.85);
+    \draw[thick, BKTemplate!80] (1.05,3.85) -- (5.85,3.85);
+    \draw[flow] (3.45,3.85) -- (ms.north);
+    \draw[flow] (ms) -- (plan);
+    \node[input, text width=2.35cm] (st) at (8.85,4.55) {đầu vào node\\ngân sách, $I_i$};
+    \node[input, text width=2.35cm] (nd) at (12.45,4.55) {node $v_i$\\và Plan $P$};
+    \node[proc] (mr) at (10.65,3.25) {Go: kiểm tra, cấp URL artifact};
+    \node[result] (spec) at (10.65,1.95) {Task Execution Spec $J_i$};
+    \node[result, fill=white] (job) at (10.65,0.95) {Kubernetes Job};
+    \draw[flow] (st.south) -- (st.south |- mr.north);
+    \draw[flow] (nd.south) -- (nd.south |- mr.north);
+    \draw[flow] (mr) -- (spec);
+    \draw[flow] (spec) -- (job);
+
+    \draw[flow, dashed] (plan.east) -- (spec.west)
+        node[midway, above, font=\tiny] {mẫu Job};
+\end{tikzpicture}%

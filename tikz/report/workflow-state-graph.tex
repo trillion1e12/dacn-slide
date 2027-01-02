@@ -1,0 +1,49 @@
+% Adapted from dacn-report/tikz/workflow-state-graph.tex.
+% Training example: node kinds are colored; evaluator chooses the branch.
+\begin{tikzpicture}[
+    node distance=0.55cm,
+    task/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt,
+        minimum width=2.15cm, minimum height=0.95cm, align=center, font=\scriptsize},
+    llm/.style={task, fill=BKTemplate!12},
+    agent/.style={task, fill=BKTemplate!28},
+    gpu/.style={task, fill=orange!18, draw=orange!70!black},
+    terminal/.style={draw=BKTemplate, rounded corners=8pt, fill=BKTemplate,
+        text=white, minimum width=1.55cm, minimum height=0.72cm,
+        font=\scriptsize\bfseries},
+    sharedbox/.style={draw=BKTemplate!45, dashed, rounded corners=2pt,
+        fill=BKTemplate!5, minimum width=7.6cm, minimum height=0.82cm,
+        align=center, font=\scriptsize},
+    arrow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80},
+    key/.style={draw=BKTemplate!55, rounded corners=1.5pt, minimum width=0.32cm,
+        minimum height=0.22cm, inner sep=0pt}
+]
+    \node[terminal] (start) {Bắt đầu};
+    \node[agent, right=of start] (generate) {\texttt{coder}\\agent};
+    \node[gpu, right=of generate] (train) {\texttt{train}\\GPU};
+    \node[llm, right=of train] (evaluate) {\texttt{evaluator}\\LLM};
+    \node[terminal, right=of evaluate] (finish) {Kết thúc};
+
+    \node[sharedbox, below=1.05cm of train] (sharedstate)
+        {\textbf{Trạng thái chia sẻ}\\tham chiếu mã nguồn, metrics, phản hồi};
+
+    \draw[arrow] (start) -- (generate);
+    \draw[arrow] (generate) -- (train);
+    \draw[arrow] (train) -- (evaluate);
+    \draw[arrow] (evaluate) -- node[above, font=\tiny] {đạt} (finish);
+    \draw[arrow] (evaluate.north) -- ++(0,0.62) -| (generate.north)
+        node[pos=0.22, above, font=\tiny] {chưa đạt};
+
+    \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, dashed, BKTemplate!70]
+        (generate.south) -- (generate.south |- sharedstate.north);
+    \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, dashed, BKTemplate!70]
+        (train.south) -- (sharedstate.north);
+    \draw[{Latex[length=1.6mm]}-{Latex[length=1.6mm]}, dashed, BKTemplate!70]
+        (evaluate.south) -- (evaluate.south |- sharedstate.north);
+
+    \node[agent, key] (k1) at ([xshift=0.15cm,yshift=-0.55cm]sharedstate.south west) {};
+    \node[anchor=west, font=\tiny] at ([xshift=0.38cm]k1.east) {agent};
+    \node[gpu, key] (k2) at ([xshift=1.85cm]k1.east) {};
+    \node[anchor=west, font=\tiny] at ([xshift=0.12cm]k2.east) {GPU};
+    \node[llm, key] (k3) at ([xshift=1.55cm]k2.east) {};
+    \node[anchor=west, font=\tiny] at ([xshift=0.12cm]k3.east) {LLM};
+\end{tikzpicture}%

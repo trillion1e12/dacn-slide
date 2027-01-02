@@ -1,0 +1,68 @@
+% Source: dacn-report/tikz/hpc-scheduling-paths.tex.
+\begin{tikzpicture}[
+    block/.style={
+        draw,
+        rounded corners=2pt,
+        align=center,
+        minimum height=0.9cm,
+        text width=3.8cm,
+        font=\small
+    },
+    group/.style={
+        draw,
+        dashed,
+        rounded corners=3pt,
+        inner sep=0.3cm
+    },
+    lbl/.style={font=\scriptsize, align=center},
+    arrow/.style={-{Latex}, thick},
+    back/.style={-{Latex}, thick, dashed}
+]
+\linespread{1}\selectfont
+
+    % Lớp quản lý
+    \node[block, fill=blue!8, text width=5.0cm] (cp) at (0,0)
+        {Workflow Control Plane};
+    \node[block, text width=5.0cm] (api) at (0,-1.5)
+        {Kubernetes API\\(Job, Pod)};
+    \draw[arrow] (cp) -- (api)
+        node[midway, right, lbl] {tạo Job};
+
+    % Hướng kube-scheduler
+    \node[block, fill=gray!8] (ks) at (-3.6,-3.4)
+        {\texttt{kube-scheduler}};
+    \node[block] (wk) at (-3.6,-5.5)
+        {Nhóm nút Kubernetes\\(suy luận, tác vụ nhẹ,\\sandbox)};
+    \draw[arrow] (ks) -- (wk)
+        node[midway, right, lbl] {gán Pod};
+
+    % Hướng slurm-bridge
+    \node[block, fill=gray!8] (sb) at (3.0,-3.4)
+        {\texttt{slurm-bridge}};
+    \node[block] (sl) at (9.4,-3.4)
+        {Slurm controller\\(External Job)};
+    \node[block, fill=green!10] (hp) at (3.0,-5.5)
+        {Nhóm nút HPC\\(kubelet thực thi Pod)};
+
+    \draw[arrow] ([yshift=0.18cm]sb.east) -- ([yshift=0.18cm]sl.west)
+        node[midway, above, lbl] {yêu cầu cấp phát};
+    \draw[back] ([yshift=-0.18cm]sl.west) -- ([yshift=-0.18cm]sb.east)
+        node[midway, below, lbl] {nút được cấp};
+    \draw[arrow] (sb) -- (hp)
+        node[midway, right, lbl] {bind Pod};
+    \draw[back] (sl.south) |- (hp.east)
+        node[pos=0.75, above, lbl] {cấp phát nút};
+
+    % Rẽ nhánh từ Kubernetes API
+    \draw[thick] (api.south) -- ++(0,-0.45) coordinate (bus);
+    \draw[arrow] (bus) -| (ks.north);
+    \draw[arrow] (bus) -| (sb.north);
+
+    \begin{scope}[on background layer]
+        \node[group, fit=(ks)(wk),
+            label={[font=\small\itshape]below:Hướng lập lịch Kubernetes}] {};
+        \node[group, fit=(sb)(sl)(hp),
+            label={[font=\small\itshape]below:Hướng cấp phát qua Slurm}] {};
+    \end{scope}
+
+\end{tikzpicture}%

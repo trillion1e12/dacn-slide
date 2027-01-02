@@ -1,0 +1,41 @@
+% Slide-sized storage and cleanup flow.
+\begin{tikzpicture}[
+    font=\scriptsize,
+    block/.style={draw=BKTemplate!55, fill=white, rounded corners=2pt, align=center,
+        font=\scriptsize, inner sep=3pt},
+    core/.style={block, fill=BKTemplate, text=white, font=\scriptsize\bfseries},
+    store/.style={block, fill=BKTemplate!12, minimum height=0.85cm, text width=4.35cm},
+    flow/.style={-{Latex[length=1.8mm]}, thick, draw=BKTemplate!80},
+    back/.style={-{Latex[length=1.8mm]}, thick, dashed, draw=BKTemplate!70},
+    lbl/.style={font=\tiny, align=center, fill=white, inner sep=1pt}
+]
+    \path[use as bounding box] (-0.15,-0.08) rectangle (14.15,5.15);
+
+    \node[block, minimum height=3.35cm, text width=2.55cm] (wl) at (1.55,2.45)
+        {Workload};
+    \node[core, minimum height=1.45cm, text width=3.05cm] (cp) at (6.15,3.15)
+        {Control Plane};
+
+    \node[store] (pg) at (11.55,4.15)
+        {PostgreSQL};
+    \node[store] (gr) at (11.55,2.85)
+        {Garage};
+    \node[store] (fs) at (11.55,1.35)
+        {NFS};
+
+    \draw[flow] (wl.east |- 0,3.55) -- (cp.west |- 0,3.55)
+        node[lbl, midway, above] {kết quả, log};
+    \draw[back] (cp.west |- 0,2.75) -- (wl.east |- 0,2.75)
+        node[lbl, midway, below] {URL ký sẵn};
+
+    \draw[flow] (cp.east |- pg.west) -- (pg.west)
+        node[lbl, midway, above] {trạng thái};
+    \draw[flow] (cp.east |- gr.west) -- (gr.west)
+        node[lbl, midway, above] {log};
+    \draw[flow, {Latex[length=1.8mm]}-{Latex[length=1.8mm]}]
+        (wl.east |- 0,1.85) -- (8.55,1.85) |- (gr.south);
+    \node[lbl, anchor=north] at (5.55,1.80) {artifact};
+    \draw[flow, {Latex[length=1.8mm]}-{Latex[length=1.8mm]}]
+        (wl.east |- fs.west) -- (fs.west)
+        node[lbl, midway, below] {dataset};
+\end{tikzpicture}%
